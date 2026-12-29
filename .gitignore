@@ -27,3 +27,10 @@ checkpoints/
 *.png
 *.jpg
 *.tif*
+
+# Publish only the selected pair.
+/examples/*
+!/examples/118/
+/examples/118/*
+!/examples/118/canopy.png
+!/examples/118/leaf.png

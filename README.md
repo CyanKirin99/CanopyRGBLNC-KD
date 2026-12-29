@@ -24,6 +24,26 @@ python -m pytest -q
 
 Tests use synthetic inputs and random initialization on CPU. The package does not download weights on import. The paper used the ImageNet-pretrained ViT-S/16 backbone `vit_small_patch16_224.augreg_in21k_ft_in1k`. Pass `pretrained=True` to request those weights through timm. A fitted LNC head is still required for meaningful estimates.
 
+## Paired rice example
+
+Observation 118 is the rice sample shown in Figures 2 and 3. The canopy and leaf views were acquired on the same day. The images are paired at the sample level.
+
+| Canopy RGB | Leaf RGB |
+| :---: | :---: |
+| <img src="examples/118/canopy.png" width="300" alt="Rice canopy"> | <img src="examples/118/leaf.png" width="300" alt="Detached rice leaves"> |
+
+From the repository root, check both RGB inputs without downloading weights.
+
+```python
+from canopy_rgb_lnc_kd.preprocessing import load_rgb
+
+canopy = load_rgb("examples/118/canopy.png")
+leaf = load_rgb("examples/118/leaf.png")
+assert canopy.shape == leaf.shape == (3, 224, 224)
+```
+
+These two original RGB frames are the only study files distributed here. The example includes neither an LNC measurement nor hyperspectral data.
+
 ## Canopy RGB inference interface
 
 ```python
@@ -35,10 +55,10 @@ student = RGBRegressor()
 student.load_state_dict(torch.load("student.pt", map_location="cpu", weights_only=True))
 student.eval()
 with torch.inference_mode():
-    lnc = student(load_rgb("canopy.png").unsqueeze(0))
+    lnc = student(load_rgb("examples/118/canopy.png").unsqueeze(0))
 ```
 
-Supply a full model state dictionary and your own image. The output has shape `[batch]` in the units of the fitted labels. The study used LNC as a percentage of dry mass. RGB processing preserves the full frame, resizes the square image from 645 × 645 to 224 × 224 by bicubic interpolation, and scales each channel to [−1, 1].
+Supply a full fitted model state dictionary. Replace the example path to use another image. The output has shape `[batch]` in the units of the fitted labels. The study used LNC as a percentage of dry mass. RGB processing preserves the full frame, resizes the square image from 645 × 645 to 224 × 224 by bicubic interpolation, and scales each channel to [−1, 1].
 
 ## Preparing paired inputs
 
@@ -68,7 +88,7 @@ from canopy_rgb_lnc_kd.data import MixedBatchSampler, PairedDataset, Sample
 from canopy_rgb_lnc_kd.preprocessing import SpectralNormalizer
 
 # Example record for the array above, with an illustrative label
-row = Sample("sample-001", "canopy.png", lnc=2.0, canopy_hsi=patches)
+row = Sample("sample-001", "your_canopy.png", lnc=2.0, canopy_hsi=patches)
 
 def mixed_loader(rows):
     norm = SpectralNormalizer.fit(r.canopy_hsi for r in rows if r.lnc is not None)
@@ -117,7 +137,7 @@ Omit `teacher_prediction` for distance-only supervision. Omit both `teacher_feat
 
 ## Scope
 
-This repository provides the method components and synthetic tests. Examples illustrate interfaces and assume user-supplied observations, fitted models or tensors. The study data, fitted weights, experiment runners, statistical analyses and figure-generation code are excluded. See Supplementary Tables S9 and S10 for preprocessing and model settings.
+This repository provides the method components and synthetic tests. Examples illustrate interfaces and assume user-supplied observations, fitted models or tensors. The remaining study data, fitted weights, experiment runners, statistical analyses and figure-generation code are excluded. See Supplementary Tables S9 and S10 for preprocessing and model settings.
 
 ## License
 
