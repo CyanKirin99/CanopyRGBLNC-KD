@@ -118,3 +118,7 @@ Omit `teacher_prediction` for distance-only supervision. Omit both `teacher_feat
 ## Scope
 
 This repository provides the method components and synthetic tests. Examples illustrate interfaces and assume user-supplied observations, fitted models or tensors. The study data, fitted weights, experiment runners, statistical analyses and figure-generation code are excluded. See Supplementary Tables S9 and S10 for preprocessing and model settings.
+
+## License
+
+The code and documentation are available under the [MIT License](LICENSE).

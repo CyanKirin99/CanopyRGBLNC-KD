@@ -7,6 +7,7 @@ name = "canopy-rgb-lnc-kd"
 version = "0.1.0"
 description = "Cross-scale and cross-modal knowledge distillation for leaf nitrogen concentration estimation"
 readme = "README.md"
+license = {file = "LICENSE"}
 requires-python = ">=3.11"
 dependencies = ["numpy>=2.0", "pillow>=10", "torch>=2.7", "timm>=1.0.28"]
 
